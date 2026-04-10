@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>零信任資安成熟度診斷報告</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #0099CC;
+            --accent: #FF9900;
+            --danger: #DC2626;
+            --success: #059669;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        
+        body {
+            background-color: #333;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        /* A4 比例容器：優化高度與內距以確保單頁收納 */
+        .a4-container {
+            width: 1000px;
+            height: 1414px;
+            background: var(--card-bg);
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 45px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* 標題區：縮減邊距 */
+        .header {
+            border-left: 10px solid var(--primary);
+            padding-left: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .header h1 { font-size: 28px; color: var(--primary); margin: 0; letter-spacing: 1px; }
+
+        .company-input {
+            border: none;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 3px;
+            font-size: 16px;
+            width: 320px;
+            color: var(--secondary);
+            font-weight: 700;
+            outline: none;
+        }
+
+        .highlight-banner {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 10px 18px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 佈局：優化間距 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.35fr 0.65fr;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        /* 支柱項目樣式：緊湊化 */
+        .pillar-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .pillar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .pillar-name {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .level-btns { display: flex; gap: 3px; }
+
+        .btn-lv {
+            padding: 3px 6px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .btn-lv.active { color: white; border: none; }
+        .btn-lv[data-lv="0"].active { background: var(--danger); }
+        .btn-lv[data-lv="1"].active { background: #94a3b8; }
+        .btn-lv[data-lv="2"].active { background: #38bdf8; }
+        .btn-lv[data-lv="3"].active { background: #0ea5e9; }
+        .btn-lv[data-lv="4"].active { background: var(--primary); }
+
+        .risk-advice {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            line-height: 1.4;
+            border-left: 4px solid var(--secondary);
+        }
+
+        /* 右側面板 */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .score-card {
+            background: var(--primary);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            border: 5px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .score-num { font-size: 40px; font-weight: 700; }
+        
+        .status-badge {
+            background: var(--accent);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .summary-box {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .matrix-legend {
+            background: white;
+            border: 1px dashed #cbd5e1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 10.5px;
+        }
+
+        .legend-item { display: flex; gap: 6px; margin-bottom: 3px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+
+        /* 建議導入方案區：優化高度 */
+        .solution-section {
+            background: #f0f7ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .solution-section h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .solution-item {
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            border-top: 3px solid var(--secondary);
+            font-size: 10.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .solution-item strong {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--primary);
+            font-size: 11.5px;
+        }
+
+        /* 底部總結區樣式 */
+        .overall-summary-section {
+            background: #fdf2f2;
+            border: 1px solid #fee2e2;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+        }
+
+        .overall-summary-section h3 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .overall-summary-text {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #1e293b;
+        }
+
+        .footer {
+            padding-top: 8px;
+            border-top: 1px solid #eee;
+            font-size: 10px;
+            color: var(--text-sub);
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+        }
+
+        /* 工具列 */
+        .toolbar {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn-export {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-doc { background: var(--secondary); }
+
+        /* 列印與 PDF 匯出優化 */
+        @media print {
+            @page { size: A4; margin: 0; }
+            body { background: white; padding: 0; }
+            .a4-container { width: 100%; height: 297mm; margin: 0; box-shadow: none; border-radius: 0; padding: 15mm 15mm; }
+            .level-btns, .toolbar, .company-input { display: none !important; }
+            .print-only-header { display: block !important; font-size: 18px; font-weight: 700; color: var(--primary); }
+            .score-card { background: #f8fafc !important; color: #000 !important; border: 1.5px solid #000; }
+            .score-num { color: #000; }
+            .status-badge { background: #000 !important; color: #fff !important; }
+            .summary-box { color: #333 !important; background: #eee !important; border: 1px solid #ccc; }
+            .overall-summary-section { background: white !important; border-color: var(--primary) !important; }
+            .overall-summary-section h3 { color: var(--primary) !important; }
+            .solution-section { background: white !important; border-color: #ddd !important; }
+        }
+
+        .print-only-header { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="a4-container" id="diagnosticReport">
+    <div class="header">
+        <div class="header-group">
+            <h1>零信任資安成熟度診斷報告</h1>
+            <div class="company-input-group">
+                <input type="text" class="company-input" id="compName" placeholder="請輸入受測公司名稱..." oninput="syncComp()">
+                <div class="print-only-header" id="printComp">貴公司</div>
+            </div>
+        </div>
+        <div style="text-align: right; color: var(--text-sub); font-size: 11px;">
+            診斷日期：<span id="currDate"></span><br>
+            報告編號：ZT-2024-SCAN
+        </div>
+    </div>
+
+    <div class="highlight-banner">
+        <span><i class="fa-solid fa-microchip"></i> 基於「五個資安支柱 x 四個推算層級」矩陣評估</span>
+        <span id="maturityTag">評估中</span>
+    </div>
+
+    <div class="main-content">
+        <!-- 左側建議區 -->
+        <div class="pillar-list">
+            <!-- 身份 -->
+            <div class="pillar-box" data-pillar="identity">
+                <div class="pillar-header">
+                    <div class="pillar-name"><i class="fa-solid fa-id-card"></i> 身份 (Identity)</div>
+                    <div class="level-btns">
+                        <button class="btn-lv active" data-lv="0">Lv0</button>
+                        <button class="btn-lv" data-lv="1">Lv1</button>
+                        <button class="btn-lv" data-lv="2">Lv2</button>
+                        <button class="btn-lv" data-lv="3">Lv3</button>
+                        <button class="btn-lv" data-lv="4">Lv4</button>
+                    </div>
+                </div>
+                <div class="risk-advice" id="advice-identity">選取等級以查看矩陣建議...</div>
+            </div>
+
+            <!-- 裝置 -->
+            <div class="pillar-box" data-pillar="devices">
+                <div class="pillar-header">
+                    <div class="pillar-name"><i class="fa-solid fa-laptop-code"></i> 裝置 (Devices)</div>
+                    <div class="level-btns">
+                        <button class="btn-lv active" data-lv="0">Lv0</button>
+                        <button class="btn-lv" data-lv="1">Lv1</button>
+                        <button class="btn-lv" data-lv="2">Lv2</button>
+                        <button class="btn-lv" data-lv="3">Lv3</button>
+                        <button class="btn-lv" data-lv="4">Lv4</button>
+                    </div>
+                </div>
+                <div class="risk-advice" id="advice-devices">選取等級以查看矩陣建議...</div>
+            </div>
+
+            <!-- 網路 -->
+            <div class="pillar-box" data-pillar="network">
+                <div class="pillar-header">
+                    <div class="pillar-name"><i class="fa-solid fa-network-wired"></i> 網路 (Networks)</div>
+                    <div class="level-btns">
+                        <button class="btn-lv active" data-lv="0">Lv0</button>
+                        <button class="btn-lv" data-lv="1">Lv1</button>
+                        <button class="btn-lv" data-lv="2">Lv2</button>
+                        <button class="btn-lv" data-lv="3">Lv3</button>
+                        <button class="btn-lv" data-lv="4">Lv4</button>
+                    </div>
+                </div>
+                <div class="risk-advice" id="advice-network">選取等級以查看矩陣建議...</div>
+            </div>
+
+            <!-- 應用 -->
+            <div class="pillar-box" data-pillar="apps">
+                <div class="pillar-header">
+                    <div class="pillar-name"><i class="fa-solid fa-cubes"></i> 應用程式 (Apps)</div>
+                    <div class="level-btns">
+                        <button class="btn-lv active" data-lv="0">Lv0</button>
+                        <button class="btn-lv" data-lv="1">Lv1</button>
+                        <button class="btn-lv" data-lv="2">Lv2</button>
+                        <button class="btn-lv" data-lv="3">Lv3</button>
+                        <button class="btn-lv" data-lv="4">Lv4</button>
+                    </div>
+                </div>
+                <div class="risk-advice" id="advice-apps">選取等級以查看矩陣建議...</div>
+            </div>
+
+            <!-- 資料 -->
+            <div class="pillar-box" data-pillar="data">
+                <div class="pillar-header">
+                    <div class="pillar-name"><i class="fa-solid fa-database"></i> 資料 (Data)</div>
+                    <div class="level-btns">
+                        <button class="btn-lv active" data-lv="0">Lv0</button>
+                        <button class="btn-lv" data-lv="1">Lv1</button>
+                        <button class="btn-lv" data-lv="2">Lv2</button>
+                        <button class="btn-lv" data-lv="3">Lv3</button>
+                        <button class="btn-lv" data-lv="4">Lv4</button>
+                    </div>
+                </div>
+                <div class="risk-advice" id="advice-data">選取等級以查看矩陣建議...</div>
+            </div>
+        </div>
+
+        <!-- 右側總結區 -->
+        <div class="side-panel">
+            <div class="score-card">
+                <div class="score-circle">
+                    <span class="score-num" id="totalScore">0</span>
+                    <span style="font-size: 11px; opacity: 0.8;">成熟度得分</span>
+                </div>
+                <div class="status-badge" id="statusLabel">初始評估中</div>
+                <div class="summary-box" id="summaryText">
+                    請點選左側等級。Lv0 表示無控管，Lv1-4 對應矩陣中的傳統到最佳化層級。
+                </div>
+            </div>
+
+            <div class="matrix-legend">
+                <h4 style="margin: 0 0 5px 0; color: var(--primary);">矩陣定義說明</h4>
+                <div class="legend-item"><span class="dot" style="background:var(--danger)"></span> <strong>Lv0 無控管：</strong> 存在嚴重漏洞風險。</div>
+                <div class="legend-item"><span class="dot" style="background:#94a3b8"></span> <strong>Lv1 傳統 (A)：</strong> 密碼與大型邊界防護。</div>
+                <div class="legend-item"><span class="dot" style="background:#38bdf8"></span> <strong>Lv2 初始 (B)：</strong> 推動 MFA 與基礎自動化。</div>
+                <div class="legend-item"><span class="dot" style="background:#0ea5e9"></span> <strong>Lv3 進階 (C)：</strong> 可視化與持續防護能力。</div>
+                <div class="legend-item"><span class="dot" style="background:var(--primary)"></span> <strong>Lv4 最佳化 (D)：</strong> 自動化協奏回應。</div>
+            </div>
+
+            <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 10px; border-radius: 8px; font-size: 10.5px; color: #92400e;">
+                <h4 style="margin:0 0 3px 0;"><i class="fa-solid fa-lightbulb"></i> 顧問行動建議</h4>
+                <p style="margin:0;">優先針對得分最低的支柱進行規劃，將傳統產品逐步升級至具備自動化應變能力的新方案。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 優先建議導入方案方向 -->
+    <div class="solution-section">
+        <h3><i class="fa-solid fa-map-location-dot"></i> 優先建議導入之資安方案方向</h3>
+        <div class="solution-grid" id="solutionGrid">
+            <div class="solution-item"><strong>身份安全</strong><span id="sol-identity">待評估...</span></div>
+            <div class="solution-item"><strong>設備安全</strong><span id="sol-devices">待評估...</span></div>
+            <div class="solution-item"><strong>網路安全</strong><span id="sol-network">待評估...</span></div>
+            <div class="solution-item"><strong>應用安全</strong><span id="sol-apps">待評估...</span></div>
+            <div class="solution-item"><strong>資料安全</strong><span id="sol-data">待評估...</span></div>
+        </div>
+    </div>
+
+    <!-- 整體總結區 -->
+    <div class="overall-summary-section">
+        <h3><i class="fa-solid fa-clipboard-check"></i> 診斷結論與總結</h3>
+        <div class="overall-summary-text" id="finalSummary">
+            正在分析診斷數據，請完成上方支柱評估以生成整體結論。
+        </div>
+    </div>
+
+    <div class="footer">
+        <span>引用來源：Zero Trust Maturity Journey 2.0 / CISA 模型</span>
+        <span>此文件由專業資安顧問診斷產出 - 機密文件</span>
+    </div>
+</div>
+
+<div class="toolbar">
+    <button class="btn-export btn-doc" onclick="exportDOC()"><i class="fa-solid fa-file-word"></i> 匯出 Word 報告</button>
+    <button class="btn-export" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> 匯出 PDF 報告</button>
+</div>
+
+<script>
+    // 根據矩陣圖片內容整理的建議數據
+    const matrixData = {
+        identity: [
+            { risk: "極高風險", advice: "目前缺乏身份驗證機制。應立即建立<strong>基礎身份目錄</strong>，並停用永久性存取權限。", sol: "建立 AD/LDAP 並導入基礎 MFA。" },
+            { risk: "傳統 (A)", advice: "目前依賴<strong>密碼或多重身份驗證</strong>，身份儲存於本地且缺乏風險評估。<strong>建議：</strong> 開始推動身份整合與定期審查。", sol: "導入雲端 IDP 與 FIDO2 抗釣魚驗證。" },
+            { risk: "初始 (B)", advice: "使用密碼式 MFA，存取權限在審查後到期。<strong>建議：</strong> 導入<strong>基於設備狀態</strong>的存取控制，強化初始防禦。", sol: "實施條件式存取 (Conditional Access)。" },
+            { risk: "進階 (C)", advice: "已具備<strong>抗釣魚 MFA</strong> 與自動化風險評估。<strong>建議：</strong> 邁向最佳化的<strong>即時動態存取</strong>與全企業範圍身份整合。", sol: "建立身份治理與管理 (IGA) 平台。" },
+            { risk: "最佳化 (D)", advice: "已達成<strong>持續驗證與風險分析</strong>，存取完全自動化。<strong>維持：</strong> 持續優化按需存取機制。", sol: "落實持續性身份驗證 (Continuous Auth)。" }
+        ],
+        devices: [
+            { risk: "極高風險", advice: "裝置完全未受控，無法識別連線設備。應優先建立<strong>資產清單</strong>。", sol: "導入端點管理 (UEM) 建立資產清單。" },
+            { risk: "傳統 (A)", advice: "手動追蹤設備清單，合規性可視性有限。<strong>建議：</strong> 導入自動化保護措施與基本的合規執行。", sol: "部署 EDR 並強化合規性自動偵測。" },
+            { risk: "初始 (B)", advice: "追蹤所有實體資產，提供一些自動化保護。<strong>建議：</strong> 強化<strong>基於設備狀態</strong>的存取限制。", sol: "實施裝置健康狀態檢查 (Posturing)。" },
+            { risk: "進階 (C)", advice: "實施合規性要求，整合威脅保護。<strong>建議：</strong> 導入<strong>持續的實體與虛擬資產分析</strong>。", sol: "整合 XDR 與自動化補丁管理系統。" },
+            { risk: "最佳化 (D)", advice: "達成持續分析與即時風險診斷。<strong>維持：</strong> 自動化供應鏈風險管理整合。", sol: "落實資產生命週期與供應鏈風險監控。" }
+        ],
+        network: [
+            { risk: "極高風險", advice: "網路完全扁平化，無任何區隔。應立即進行<strong>網路初步隔離</strong>。", sol: "實施核心網路分段 (Segmentation)。" },
+            { risk: "傳統 (A)", advice: "大型周邊分割，彈性與規則集管理有限。<strong>建議：</strong> 加密更多流量並正式化金鑰管理政策。", sol: "導入內部防火牆與 SDP 軟體定義邊界。" },
+            { risk: "初始 (B)", advice: "關鍵工作負載初步隔離，具備網路動態設定。<strong>建議：</strong> 導入<strong>擴展的隔離與彈性機制</strong>。", sol: "實施微切分 (Micro-segmentation) 網路。" },
+            { risk: "進階 (C)", advice: "具備彈性機制，根據風險感知調整規則。<strong>建議：</strong> 邁向<strong>分散式微區域</strong>與全自動化控制。", sol: "採用 SASE 雲端原生安全存取架構。" },
+            { risk: "最佳化 (D)", advice: "已實現分散式微區域與及時足夠的存取控制。<strong>維持：</strong> 整合加密敏捷性最佳實踐。", sol: "落實全域自動化隔離與加密敏捷性。" }
+        ],
+        apps: [
+            { risk: "極高風險", advice: "應用程式暴露於公網且無防護。應優先建立<strong>存取閘道 (Gateway)</strong>。", sol: "導入 Web 應用程式防火牆 (WAF)。" },
+            { risk: "傳統 (A)", advice: "通過私有網路存取，防護措施整合程度有限。<strong>建議：</strong> 在部署前進行靜態與動態安全測試。", sol: "導入 SAST/DAST 安全測試工具。" },
+            { risk: "初始 (B)", advice: "關鍵流程具備整合保護，通過 CI/CD 管道部署。<strong>建議：</strong> 在所有工作流程中整合保護功能。", sol: "建立 DevSecOps 自動化安全流水線。" },
+            { risk: "進階 (C)", advice: "在所有流程中整合保護，使用基於情境的存取控制。<strong>建議：</strong> 邁向<strong>不可變工作負載</strong>管理。", sol: "導入 API 安全防護與容器安全管理。" },
+            { risk: "最佳化 (D)", advice: "應用程式可在公網安全使用，維持持續授權。<strong>維持：</strong> 全生命週期安全測試整合。", sol: "落實不可變架構與持續授權機制。" }
+        ],
+        data: [
+            { risk: "極高風險", advice: "資料完全未分級，隨意存放。應立即進行<strong>手動清點與分類</strong>。", sol: "執行敏感資料清點與初步分類。" },
+            { risk: "傳統 (A)", advice: "手動清點，本地存取控制為主，加密程度有限。<strong>建議：</strong> 開始實施<strong>資料分類策略</strong>與自動化清點。", sol: "導入 DLP 資料流失防護系統。" },
+            { risk: "初始 (B)", advice: "有限的自動化清點，高度可用資料儲存。<strong>建議：</strong> 強化資料傳輸中的加密與外洩防護 (DLP)。" },
+            { risk: "進階 (C)", advice: "自動化存蹤，具備靜態外洩防護。<strong>建議：</strong> 導入<strong>持續的資料庫管理</strong>與自動標籤。", sol: "實施自動化分級標籤與資料遮罩。" },
+            { risk: "最佳化 (D)", advice: "持續管理，自動分類與最佳化可用性。<strong>維持：</strong> 動態存取控制與全場景加密。", sol: "落實資料生命週期加密與動態存取控制。" }
+        ]
+    };
+
+    const pillarStates = { identity: 0, devices: 0, network: 0, apps: 0, data: 0 };
+
+    function syncComp() {
+        const name = document.getElementById('compName').value || "貴公司";
+        document.getElementById('printComp').innerText = name;
+    }
+
+    function exportDOC() {
+        const reportElement = document.getElementById('diagnosticReport');
+        const contentClone = reportElement.cloneNode(true);
+        contentClone.querySelectorAll('.level-btns').forEach(el => el.remove());
+        contentClone.querySelectorAll('.company-input').forEach(el => el.remove());
+        
+        const htmlHead = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>資安成熟度報告</title>
+            <style>
+                body { font-family: "Microsoft JhengHei", "Arial", sans-serif; font-size: 10pt; line-height: 1.2; }
+                .header { border-left: 8px solid #003366; padding-left: 15px; margin-bottom: 10px; }
+                .highlight-banner { background-color: #003366; color: white; padding: 8px; font-size: 10pt; }
+                .pillar-box { border: 1px solid #ccc; padding: 8px; margin-bottom: 5px; background: #f9f9f9; }
+                .risk-advice { border-left: 3px solid #0099CC; padding-left: 8px; background: #fff; font-size: 9pt; }
+                .score-card { background: #003366; color: white; padding: 15px; text-align: center; margin-bottom: 10px; }
+                .overall-summary-section { background: #fdf2f2; border: 1px solid #fee2e2; padding: 10px; }
+                .solution-section { background: #f0f7ff; border: 1px solid #bae6fd; padding: 10px; margin-bottom: 10px; }
+                .solution-grid { display: table; width: 100%; }
+                .solution-item { display: table-cell; border: 1px solid #ddd; padding: 5px; background: #fff; width: 20%; }
+                table { width: 100%; border-collapse: collapse; }
+                td { vertical-align: top; padding: 5px; }
+            </style>
+            </head><body>
+        `;
+        const htmlFoot = "</body></html>";
+        
+        const combinedHTML = htmlHead + contentClone.innerHTML + htmlFoot;
+        const blob = new Blob(['\ufeff', combinedHTML], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `資安成熟度診斷報告_${document.getElementById('compName').value || '診斷結果'}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function update() {
+        let total = 0;
+        for (const [key, lv] of Object.entries(pillarStates)) {
+            total += lv;
+            const data = matrixData[key][lv];
+            const adviceBox = document.getElementById(`advice-${key}`);
+            adviceBox.innerHTML = `<span class="risk-status" style="color:${lv === 0 ? 'var(--danger)' : 'var(--primary)'}">[${data.risk}]</span> ${data.advice}`;
+            document.getElementById(`sol-${key}`).innerText = data.sol;
+        }
+
+        const avgScore = Math.round((total / 20) * 100);
+        document.getElementById('totalScore').innerText = avgScore;
+
+        const badge = document.getElementById('statusLabel');
+        const summary = document.getElementById('summaryText');
+        const tag = document.getElementById('maturityTag');
+        const finalSummary = document.getElementById('finalSummary');
+
+        if (avgScore <= 15) {
+            badge.innerText = "嚴重風險階段"; badge.style.background = "var(--danger)";
+            summary.innerText = "多數支柱處於無控管階段。建議立即啟動基礎身份與網路隔離工程。";
+            tag.innerText = "🚨 立即行動";
+            finalSummary.innerText = "當前整體資安體系存在多處結構性真空，面臨極高的外部威脅滲透風險。建議立即推動核心資產保護與身份邊界建設，以避免發生大規模系統性外洩事故。";
+        } else if (avgScore <= 50) {
+            badge.innerText = "傳統/初始階段"; badge.style.background = "#94a3b8";
+            summary.innerText = "已具備基礎防護，但仍以傳統邊界思維為主。建議整合單點產品與自動化檢測。";
+            tag.innerText = "⚠️ 規劃升級";
+            finalSummary.innerText = "企業目前具備基礎的單點防禦能力，但防禦體系呈現碎片化且管理成本高昂。建議優先整合身份與設備合規性管理，建立初步的自動化聯防機制。";
+        } else if (avgScore <= 80) {
+            badge.innerText = "進階轉型階段"; badge.style.background = "#0ea5e9";
+            summary.innerText = "資安防禦具備良好可視化能力。下一步應聚焦於「自動化協奏」，縮短應變空窗期。";
+            tag.innerText = "📈 穩健提升";
+            finalSummary.innerText = "資安架構已展現良好的全網可視化能力，各項技術指標均已步入成熟期。下一階段應著重於精煉動態風險回應機制，並將自動化安全治理全面融入業務。";
+        } else {
+            badge.innerText = "最佳化成熟期"; badge.style.background = "var(--success)";
+            summary.innerText = "恭喜！資安架構趨近零信任成熟模型。建議維持持續性的策略優化與韌性驗證。";
+            tag.innerText = "✅ 業界領先";
+            finalSummary.innerText = "整體資安體體已達成高度自動化協奏與持續動態驗證，居於業界領先地位。後續應維持現有優勢並持續進行紅藍軍演練驗證，確保在日益變化的威脅環境中保有極致的韌性。";
+        }
+    }
+
+    document.querySelectorAll('.btn-lv').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const pillar = this.closest('.pillar-box').dataset.pillar;
+            pillarStates[pillar] = parseInt(this.dataset.lv);
+            this.parentElement.querySelectorAll('.btn-lv').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            update();
+        });
+    });
+
+    document.getElementById('currDate').innerText = new Date().toLocaleDateString();
+    update();
+</script>
+
+</body>
+</html>
